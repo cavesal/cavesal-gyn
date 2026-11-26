@@ -321,3 +321,5 @@ button,input,select{font:inherit;color:inherit}
 [data-theme="dark"] .ia-mz-title{color:#c4b5fd}
 [data-theme="dark"] .ia-mz-priv{color:#a8b3c4}
 @media (prefers-reduced-motion:reduce){.ia-mz-anim{animation:none;background-position:57.14% 0}}
+
+.sv-tab{width:100%;border-collapse:collapse;font-size:.85rem;margin:.5rem 0}.sv-tab th,.sv-tab td{border:1px solid var(--line,#ddd);padding:.35rem .4rem;text-align:left;vertical-align:top}.sv-tab thead th{background:var(--surface-2,#f3f3f3)}.sv-v,.sv-a,.sv-r,.sv-n{display:block;border-radius:4px;padding:.15rem .3rem}.sv-v{background:var(--ok-soft)}.sv-a{background:var(--warn-soft)}.sv-r{background:var(--bad-soft)}.sv-n{opacity:.7}
