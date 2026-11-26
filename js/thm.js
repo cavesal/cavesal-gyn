@@ -228,6 +228,7 @@
       '<div class="pq-acciones" data-paso="8"><button type="button" class="btn-sec" id="th-copiar">' + t.copiar + '</button>' +
       '<button type="button" class="btn-sec" id="th-limpiar">' + T.app.limpiar + '</button></div>' +
       '<details class="ref" data-paso="8"><summary>' + t.tablaTitulo + '</summary>' + t.tabla + '</details>' +
+      '<details class="ref" data-paso="8"><summary>' + t.noRecTitulo + '</summary><ul>' + t.noRec.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p class="etiqueta">' + t.noRecFuente + '</p></details>' +
       '<p class="cita" id="th-cita" data-paso="8"></p><p class="etiqueta" id="th-etq" data-paso="8"></p>';
 
     var $ = function (id) { return cont.querySelector('#th-' + id); };
@@ -343,8 +344,9 @@
         h += F(t.c.sgum, '<strong>' + t.terapiaLocal + '</strong>', lt, r.localCondicion === 'no' ? 'rojo' : 'neutro');
         if (r.localCondicion !== 'no') h += '<div class="vg-tto">' + li(t.prodLocal) + '</div>';
         txt.push(t.c.sgum + ': ' + lt + (r.localCondicion !== 'no' ? ' ' + t.prodLocal.join('; ') + '.' : ''));
+        h += '<p class="ayuda">' + t.secuencial + '</p>'; txt.push(t.secuencial);
       }
-      if (r.tdsh) { h += F(t.c.tdsh, '<strong>' + t.testosterona + '</strong>', t.prod.androlone, 'neutro'); txt.push(t.c.tdsh + ': ' + t.testosterona + ' (' + t.prod.androlone + ').'); }
+      if (r.tdsh) { h += F(t.c.tdsh, '<strong>' + t.testosterona + '</strong>', t.prod.androlone, 'neutro'); txt.push(t.c.tdsh + ': ' + t.testosterona + ' (' + t.prod.androlone + ').'); h += '<p class="ayuda">' + t.testoNota + '</p>'; txt.push(t.testoNota); }
       h += '<p class="ayuda">' + T.app.orientativa + '</p>';
       out.innerHTML = h;
       ultimo = t.titulo + ' · ' + t.modos[d.modo] + '\n' + txt.join('\n');
