@@ -11,7 +11,7 @@
       bloqTexto: 'Esta función se habilita con la clave de CaVeSal® GYN. En la Demo quedan abiertas la escala MRS, el día de ovulación, la Calculadora de THM con el algoritmo SEGIRP 2026, el POP-Q del prolapso, el IMC y la ficha de la paciente (sin guardado).',
       activar: 'Activar versión completa',
       comprarTarjeta: 'Comprar con tarjeta',
-      comprarTransf: 'Comprar por transferencia',
+      comprarTransf: 'Comprar por transferencia (solo Paraguay)',
       soloFull: 'Versión completa',
       nombre: 'CaVeSal® GYN',
       bajada: 'Calculadora gineco-endocrinológica para el profesional',
