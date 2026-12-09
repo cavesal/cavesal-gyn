@@ -34,7 +34,10 @@
     if (estado.q) {
       var q = norm(estado.q).split(/\s+/).filter(Boolean);
       return l.filter(function (r) {
-        var t = norm([r.f.nombre, r.f.resumen, r.f.kw, r.c.nombre, (r.f.motivos || []).map(nombreMotivo).join(' ')].join(' '));
+        var base = [r.f.nombre, r.f.resumen, r.f.kw, r.c.nombre, (r.f.motivos || []).map(nombreMotivo).join(' ')];
+        // Idiomas: también busca en la traducción de nombre, resumen, capítulo y motivos.
+        if (w.CVS_I18N && w.CVS_I18N.idioma() !== 'es') base = base.concat([r.f.nombre, r.f.resumen, r.c.nombre].concat((r.f.motivos || []).map(nombreMotivo)).map(w.CVS_I18N.tr));
+        var t = norm(base.join(' '));
         return q.every(function (p) { return t.indexOf(p) >= 0; });
       });
     }
