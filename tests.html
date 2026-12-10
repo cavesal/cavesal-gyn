@@ -438,6 +438,20 @@ li{margin:2px 0} #resumen{font-weight:700;font-size:1.1rem;padding:10px;border-r
   eq('Irregulares + volumen 12 mL → fenotipo D', /^D /.test(s0({ ciclo: 'irreg', vol: 12 }).fen), true);
   eq('Solo irregulares → no cumple', s0({ ciclo: 'irreg' }).dx, false);
   eq('Adolescente (3 años de menarca): irregulares + MOP → no cumple', s0({ anosMenarca: 3, ciclo: 'irreg', rfa: 25 }).dx, false);
+  // NUEVO (2026-12-10) — SOMP en posmenopausia (EMAS 2026): sin diagnóstico; conversión de testosterona, cintura y vía de THM.
+  var sp0 = function (o) { var d = { ant: true, andro: false, t: null, tu: 'nmol', peso: null, talla: null, cintura: null, glu: null, a1c: null, h2: null, utero: '', tev: false }; for (var k in o) d[k] = o[k]; return S.posmeno(d); };
+  eq('Posmeno: testosterona 5 nmol/L → 144,2 ng/dL y sin alerta', [sp0({ t: 5 }).t.ng, sp0({ t: 5 }).t.sobre], [144.2, false]);
+  eq('Posmeno: testosterona 150 ng/dL → 5,2 nmol/L y alerta ámbar', [sp0({ t: 150, tu: 'ng' }).t.nmol, sp0({ t: 150, tu: 'ng' }).t.sobre, sp0({ t: 150, tu: 'ng' }).t.nivel], [5.2, true, 'ambar']);
+  eq('Posmeno: 144,2 ng/dL (= 5 nmol/L) no supera el umbral', sp0({ t: 144.2, tu: 'ng' }).t.sobre, false);
+  eq('Posmeno: testosterona alta + hiperandrogenismo nuevo → alerta roja', sp0({ t: 6, andro: true }).t.nivel, 'rojo');
+  eq('Posmeno: sin valor de testosterona → sin bloque', sp0({}).t === undefined, true);
+  eq('Posmeno: cintura 82 → solo umbral europeo', [sp0({ cintura: 82 }).cintura.eu, sp0({ cintura: 82 }).cintura.us], [true, false]);
+  eq('Posmeno: cintura 90 → ambos umbrales', [sp0({ cintura: 90 }).cintura.eu, sp0({ cintura: 90 }).cintura.us], [true, true]);
+  eq('Posmeno: cintura 79 → ninguno', [sp0({ cintura: 79 }).cintura.eu, sp0({ cintura: 79 }).cintura.us], [false, false]);
+  eq('Posmeno: IMC 32 → transdérmico; IMC 24 sin TEV → no', [sp0({ peso: 82, talla: 160 }).transdermico, sp0({ peso: 60, talla: 160 }).transdermico], [true, false]);
+  eq('Posmeno: riesgo de TEV → transdérmico', sp0({ tev: true }).transdermico, true);
+  eq('Posmeno: útero sí → protección endometrial; sin dato → falta útero', [sp0({ utero: 'si' }).endometrio, sp0({ utero: '' }).faltaUtero], [true, true]);
+  eq('Posmeno: glucemia 108 en ayunas → ámbar (reusa ADA)', sp0({ glu: 108 }).gl.color, 'ambar');
   eq('Adolescente: irregulares + hiperandrogenismo → cumple', s0({ anosMenarca: 3, ciclo: 'irreg', hirs: true }).dx, true);
   eq('Faltan exclusiones → aviso', /exclusión/.test(s0({ ciclo: 'irreg', hirs: true, tsh: false }).notas.join(' ')), true);
   eq('HOMA-IR 90 × 10 / 405 = 2,2', S.homa(90, 10), 2.2);
@@ -778,6 +792,23 @@ li{margin:2px 0} #resumen{font-weight:700;font-size:1.1rem;padding:10px;border-r
     eq('IA: URL a chat.html con context', /^https:\/\/ia\.cavesal\.app\/chat\.html\?context=/.test(IA.url(ctx)), true);
   })();
   eq('MLH1 metilado → esporádico, sin derivar', /Derivar/.test(gn0({ dmmr: true, metilMlh1: true }).conducta.join(' ')), false);
+
+  // NUEVO (2026-12-10) — Antagonistas NK: calendario hepático y elegibilidad.
+  var NK = GYN.thm.nk;
+  eq('NK: suma de meses con fin de mes (30/11 + 3 → 28/02)', NK.sumarMeses('2026-11-30', 3), '2027-02-28');
+  eq('NK: suma de meses cruzando año (15/12 + 1 → 15/01)', NK.sumarMeses('2026-12-15', 1), '2027-01-15');
+  eq('NK: año bisiesto (31/01/2027 + 1 → 28/02; 31/01/2028 + 1 → 29/02)', [NK.sumarMeses('2027-01-31', 1), NK.sumarMeses('2028-01-31', 1)], ['2027-02-28', '2028-02-29']);
+  eq('NK: fezolinetant 15/12/2026 → basal y meses 1, 2, 3, 6 y 9', NK.calendario('2026-12-15', 'fez').map(function (x) { return x.iso; }), ['2026-12-15', '2027-01-15', '2027-02-15', '2027-03-15', '2027-06-15', '2027-09-15']);
+  eq('NK: elinzanetant 15/12/2026 → basal y mes 3', NK.calendario('2026-12-15', 'eli').map(function (x) { return x.iso; }), ['2026-12-15', '2027-03-15']);
+  eq('NK: fecha vacía → sin calendario', NK.calendario('', 'fez'), null);
+  var nk0 = function (o) { var d = { alt: null, altLsn: null, ast: null, astLsn: null, tfge: null, cancer: false, hepato: false, tamox: false, paro: false }; for (var k in o) d[k] = o[k]; return NK.evaluar(d); };
+  eq('NK: ALT 130 con LSN 40 → 3,3 × y alerta', [nk0({ alt: 130, altLsn: 40 }).alt.x, nk0({ alt: 130, altLsn: 40 }).sobre], [3.3, true]);
+  eq('NK: ALT 120 con LSN 40 (3,0 ×) → sin alerta', nk0({ alt: 120, altLsn: 40 }).sobre, false);
+  eq('NK: AST sobre 3 × alerta aunque ALT normal', nk0({ alt: 30, altLsn: 40, ast: 130, astLsn: 40 }).sobre, true);
+  eq('NK: falta el LSN → sin cálculo', nk0({ alt: 130 }).alt, null);
+  eq('NK: exclusiones de los ensayos', nk0({ cancer: true, hepato: true, tfge: 59 }).excl, ['cancer', 'hepato', 'renal']);
+  eq('NK: TFGe 60 → no excluye', nk0({ tfge: 60 }).excl, []);
+  eq('NK: tamoxifeno + paroxetina → interacción', [nk0({ tamox: true, paro: true }).tamoxParo, nk0({ tamox: true }).tamoxParo], [true, false]);
 
   var res = document.getElementById('resumen');
   res.textContent = mal === 0 ? 'Todas aprobadas: ' + ok + ' de ' + ok : 'Falladas: ' + mal + ' · Aprobadas: ' + ok;
