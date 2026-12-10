@@ -31,11 +31,13 @@
   }
   function dict() { return lang === 'pt' ? (w.CVS_I18N_PT || {}) : lang === 'en' ? (w.CVS_I18N_EN || {}) : null; }
   var NUM = /\d+(?:[.,]\d+)*/g;
+  // En inglés el separador decimal es el punto (10,8 → 10.8); ES y PT conservan la coma. Solo cambia el texto mostrado.
+  function numero(x) { return lang === 'en' && /^\d+,\d+$/.test(x) ? x.replace(',', '.') : x; }
   function exacta(D, s) {
     if (Object.prototype.hasOwnProperty.call(D, s)) return D[s];
     var nums = [], i = 0;
     var k = s.replace(NUM, function (m) { nums.push(m); return '{' + (i++) + '}'; });
-    if (i && Object.prototype.hasOwnProperty.call(D, k)) return D[k].replace(/\{(\d+)\}/g, function (m, j) { return nums[+j] !== undefined ? nums[+j] : m; });
+    if (i && Object.prototype.hasOwnProperty.call(D, k)) return D[k].replace(/\{(\d+)\}/g, function (m, j) { return nums[+j] !== undefined ? numero(nums[+j]) : m; });
     return null;
   }
   var SEP = /(\s+·\s+|\.\s+|:\s+|\s+—\s+|\s+–\s+|\s+\|\s+|;\s+|\s+\/\s+|\s*→\s*|\s*\(\s*|\s*\)\s*)/;
