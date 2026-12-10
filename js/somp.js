@@ -73,6 +73,8 @@
   var T_FACTOR = 28.84;          // 1 nmol/L de testosterona = 28,84 ng/dL
   var T_ALERTA_NMOL = 5;         // señal de alerta del consenso EMAS (≈144 ng/dL). Valor orientativo: no hay umbral validado. VALIDAR (Carlos).
   var CINTURA_EU = 80, CINTURA_US = 88; // umbrales europeo y de EE. UU.; no hay umbral validado para Paraguay.
+  // ATENCIÓN: 5 nmol/L, ≈144 ng/dL, 80 cm y 88 cm también están escritos en los textos de render() (más abajo) y en i18n-en.js / i18n-pt.js.
+  // Si se cambia una constante, actualizar también esos textos.
   function r1(x) { return Math.round(x * 10) / 10; }
   function tConvertir(v, unidad) {
     if (v === null || v === undefined || !(v >= 0)) return null;
@@ -84,9 +86,11 @@
     var tc = tConvertir(d.t, d.tu);
     if (tc) {
       var sobre = Math.round(tc.nmolExacto * 100) / 100 > T_ALERTA_NMOL;
-      r.t = { nmol: tc.nmol, ng: tc.ng, sobre: sobre, nivel: sobre ? (r.andro ? 'rojo' : 'ambar') : (r.andro ? 'ambar' : 'neutro') };
+      // Solo presentación: si supera el umbral pero 1 decimal lo mostraría igual (p. ej. «5»), se muestran 2 decimales.
+      var nmolVer = (sobre && tc.nmol <= T_ALERTA_NMOL) ? Math.round(tc.nmolExacto * 100) / 100 : tc.nmol;
+      r.t = { nmol: nmolVer, ng: tc.ng, sobre: sobre, nivel: sobre ? (r.andro ? 'rojo' : 'ambar') : (r.andro ? 'ambar' : 'neutro') };
     }
-    r.imc = imc(d.peso, d.talla);
+    r.imc = (d.peso > 0 && d.talla > 0) ? imc(d.peso, d.talla) : null; // peso o talla ≤ 0: sin IMC
     if (d.cintura !== null && d.cintura !== undefined && d.cintura > 0) r.cintura = { v: d.cintura, eu: d.cintura >= CINTURA_EU, us: d.cintura >= CINTURA_US };
     r.gl = glucemia({ ay: d.glu, h2: d.h2, a1c: d.a1c });
     r.transdermico = (r.imc !== null && r.imc >= 30) || !!d.tev;

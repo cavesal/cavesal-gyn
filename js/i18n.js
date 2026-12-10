@@ -52,7 +52,13 @@
     var D = dict();
     if (!D || !s) return null;
     var core = s.replace(/\s+/g, ' ').trim();
-    if (!core || !/[A-Za-zÁÉÍÓÚáéíóúñÑ]/.test(core)) return null;
+    if (!core) return null;
+    if (!/[A-Za-zÁÉÍÓÚáéíóúñÑ]/.test(core)) {
+      // Número solo (p. ej. IMC «31,2»): en inglés se muestra con punto decimal; el valor no cambia.
+      if (lang !== 'en') return null;
+      var conv = s.replace(NUM, numero);
+      return conv !== s ? conv : null;
+    }
     var r = exacta(D, core);
     if (r === null) {
       // Respaldo: traducir por partes (frases separadas por puntos, «·», dos puntos, etc.).

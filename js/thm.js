@@ -21,8 +21,11 @@
   var NK_LSN_ALERTA = 3;   // × LSN: umbral de alerta de los ensayos (no es criterio de ficha técnica). VALIDAR con la ficha vigente (Carlos).
   var NK_TFGE_EXCL = 59;   // mL/min/1,73 m²: exclusión de los ensayos (≤59).
   var NK_CALENDARIO = { fez: [0, 1, 2, 3, 6, 9], eli: [0, 3] }; // meses desde el inicio (0 = basal)
+  // ATENCIÓN: estas cifras también están escritas en los textos de js/textos-es.js (nk.sobre, nk.hasta, nk.excl.renal, calFez, calEli)
+  // y en sus traducciones (i18n-en.js, i18n-pt.js). Si se cambia una constante, actualizar también esos textos.
   function sumarMeses(iso, n) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return null;
+    if (+m[2] < 1 || +m[2] > 12 || +m[3] < 1 || +m[3] > 31) return null; // fecha imposible
     var y = +m[1], mo = +m[2] - 1 + n, dd = +m[3];
     y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12;
     var ult = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
@@ -39,9 +42,11 @@
     function x(v, l) { return (v !== null && v !== undefined && l !== null && l !== undefined && v > 0 && l > 0) ? { ratio: v / l, x: Math.round(v / l * 10) / 10 } : null; }
     r.alt = x(d.alt, d.altLsn); r.ast = x(d.ast, d.astLsn);
     r.sobre = !!((r.alt && r.alt.ratio > NK_LSN_ALERTA) || (r.ast && r.ast.ratio > NK_LSN_ALERTA));
+    // Solo presentación: si supera el umbral pero el redondeo a 1 decimal lo mostraría igual al umbral, se muestran 2 decimales.
+    [r.alt, r.ast].forEach(function (o) { if (o && o.ratio > NK_LSN_ALERTA && o.x <= NK_LSN_ALERTA) o.x = Math.round(o.ratio * 100) / 100; });
     if (d.cancer) r.excl.push('cancer');
     if (d.hepato) r.excl.push('hepato');
-    if (d.tfge !== null && d.tfge !== undefined && d.tfge <= NK_TFGE_EXCL) r.excl.push('renal');
+    if (d.tfge !== null && d.tfge !== undefined && d.tfge > 0 && d.tfge <= NK_TFGE_EXCL) r.excl.push('renal');
     return r;
   }
 
@@ -424,6 +429,7 @@
       cont.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.checked = false; });
       cont.querySelectorAll('select').forEach(function (s) { s.value = ''; });
       cont.querySelectorAll('input[type=number], input[type=date]').forEach(function (i) { i.value = ''; });
+      var nkF = $('nk-farmaco'); if (nkF) nkF.value = 'fez'; // no tiene opción vacía: vuelve al valor inicial
       actualizar();
     });
     // Paso a paso: muestra un bloque por vez sobre el mismo formulario y reutiliza calcular(d).
