@@ -31,8 +31,15 @@
   }
   function dict() { return lang === 'pt' ? (w.CVS_I18N_PT || {}) : lang === 'en' ? (w.CVS_I18N_EN || {}) : null; }
   var NUM = /\d+(?:[.,]\d+)*/g;
-  // En inglés el separador decimal es el punto (10,8 → 10.8); ES y PT conservan la coma. Solo cambia el texto mostrado.
-  function numero(x) { return lang === 'en' && /^\d+,\d+$/.test(x) ? x.replace(',', '.') : x; }
+  // Presentación de números en inglés (solo el texto mostrado; valores y cálculos no cambian):
+  // 10,8 → 10.8 · 1.250,5 → 1,250.5 · 100.000 → 100,000. Las cifras ambiguas (p. ej. 1.125 o 0.235) quedan igual. ES y PT conservan su formato.
+  function numero(x) {
+    if (lang !== 'en') return x;
+    if (/^\d+,\d+$/.test(x)) return x.replace(',', '.');
+    if (/^[1-9]\d{0,2}(\.\d{3})+,\d+$/.test(x)) return x.replace(/\./g, '#').replace(',', '.').replace(/#/g, ',');
+    if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(x) && (/\.\d{3}\.\d{3}/.test(x) || /0$/.test(x))) return x.replace(/\./g, ',');
+    return x;
+  }
   function exacta(D, s) {
     if (Object.prototype.hasOwnProperty.call(D, s)) return D[s];
     var nums = [], i = 0;
