@@ -16,6 +16,35 @@
   var ONCO_K = Object.keys(ONCO);
   var OTRAS = ['coronaria', 'vesicula', 'endometriosis', 'hiperplasia', 'prevencion'];
 
+  // ---- NUEVO (2026-12-10) · Antagonistas NK: elegibilidad y calendario de control hepático ----
+  // Cieri-Hutcherson NE et al. Menopause 2024;31(4):342-354 (anterior a la advertencia de recuadro de la FDA) + guía de HC «Fezolinetant y elinzanetant».
+  var NK_LSN_ALERTA = 3;   // × LSN: umbral de alerta de los ensayos (no es criterio de ficha técnica). VALIDAR con la ficha vigente (Carlos).
+  var NK_TFGE_EXCL = 59;   // mL/min/1,73 m²: exclusión de los ensayos (≤59).
+  var NK_CALENDARIO = { fez: [0, 1, 2, 3, 6, 9], eli: [0, 3] }; // meses desde el inicio (0 = basal)
+  function sumarMeses(iso, n) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return null;
+    var y = +m[1], mo = +m[2] - 1 + n, dd = +m[3];
+    y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12;
+    var ult = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+    if (dd > ult) dd = ult;
+    return y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+  }
+  function fechaNk(iso) { var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function calendarioNk(iso, farmaco) {
+    var meses = NK_CALENDARIO[farmaco]; if (!meses || !sumarMeses(iso, 0)) return null;
+    return meses.map(function (n) { return { mes: n, iso: sumarMeses(iso, n), texto: fechaNk(sumarMeses(iso, n)) }; });
+  }
+  function evaluarNk(d) {
+    var r = { excl: [], tamoxParo: !!(d.tamox && d.paro), tamox: !!d.tamox };
+    function x(v, l) { return (v !== null && v !== undefined && l !== null && l !== undefined && v > 0 && l > 0) ? { ratio: v / l, x: Math.round(v / l * 10) / 10 } : null; }
+    r.alt = x(d.alt, d.altLsn); r.ast = x(d.ast, d.astLsn);
+    r.sobre = !!((r.alt && r.alt.ratio > NK_LSN_ALERTA) || (r.ast && r.ast.ratio > NK_LSN_ALERTA));
+    if (d.cancer) r.excl.push('cancer');
+    if (d.hepato) r.excl.push('hepato');
+    if (d.tfge !== null && d.tfge !== undefined && d.tfge <= NK_TFGE_EXCL) r.excl.push('renal');
+    return r;
+  }
+
   // Bloques: cada uno devuelve su propio resultado.
   function bloqueMrs(d) {
     if (d.mrsS === null && d.mrsP === null && d.mrsU === null) return null;
@@ -221,6 +250,15 @@
         '<div id="th-wGail">' + nro('gail', t.c.gail, t.c.gailAyuda, '1,2', '0.01') + '</div></fieldset>' +
       '<fieldset class="mrs-grupo" id="th-wPato" data-paso="7"><legend>' + t.g.pato + '</legend>' + PATO.map(function (k) { return chk('p-' + k, t.pato[k]); }).join('') + '</fieldset>' +
       '<div id="th-out" class="resultados" aria-live="polite" data-paso="8"></div>' +
+      '<details class="ref" id="th-nk" data-paso="8" hidden open><summary>' + t.nk.titulo + '</summary>' +
+        '<p class="ayuda">' + t.nk.ayuda + '</p>' +
+        '<div class="grid2">' + sel('nk-farmaco', t.nk.farmaco, [['fez', t.nk.fez], ['eli', t.nk.eli]]) +
+          '<label class="campo"><span>' + t.nk.fecha + '</span><input id="th-nk-fecha" type="date"></label></div>' +
+        '<div class="grid2">' + nro('nk-alt', t.nk.alt, '', '', '0.1') + nro('nk-altLsn', t.nk.altLsn, '', '', '0.1') + nro('nk-ast', t.nk.ast, '', '', '0.1') + nro('nk-astLsn', t.nk.astLsn, '', '', '0.1') + '</div>' +
+        nro('nk-tfge', t.nk.tfge, '', '', '1') +
+        chk('nk-cancer', t.nk.cancer) + chk('nk-hepato', t.nk.hepato) + chk('nk-tamox', t.nk.tamox) + chk('nk-paro', t.nk.paro) +
+        '<div id="th-nk-out" class="resultados" aria-live="polite"></div>' +
+        '<p class="ayuda">' + t.nk.aviso + '</p><p class="etiqueta">' + t.nk.fuente + '</p></details>' +
       '<div class="pq-acciones th-navbtn" id="th-navBtn" hidden><button type="button" class="btn-sec" id="th-ant">' + F.anterior + '</button>' +
       '<button type="button" class="btn" id="th-sig">' + F.siguiente + '</button>' +
       '<button type="button" class="btn-sec" id="th-imprimir">' + F.imprimir + '</button>' +
@@ -263,6 +301,27 @@
     }
     function li(a) { return a.length ? '<ul class="pq-notas">' + a.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>' : ''; }
 
+    function actualizarNk() {
+      var Fn = w.GYN.fertilidad.fila, n = t.nk, fz = $('nk-farmaco').value;
+      var e = evaluarNk({ alt: num($('nk-alt').value), altLsn: num($('nk-altLsn').value), ast: num($('nk-ast').value), astLsn: num($('nk-astLsn').value), tfge: num($('nk-tfge').value),
+        cancer: $('nk-cancer').checked, hepato: $('nk-hepato').checked, tamox: $('nk-tamox').checked, paro: $('nk-paro').checked });
+      var h = '', cm = function (v) { return String(v).replace('.', ','); };
+      if (e.excl.length) h += Fn(n.exclTit, li(e.excl.map(function (k) { return n.excl[k]; })), n.exclDet, 'ambar');
+      if (e.alt || e.ast) {
+        var ls = [];
+        if (e.alt) ls.push('ALT: ' + cm(e.alt.x) + ' × LSN');
+        if (e.ast) ls.push('AST: ' + cm(e.ast.x) + ' × LSN');
+        h += Fn(n.transTit, li(ls), e.sobre ? n.sobre : n.hasta, e.sobre ? 'rojo' : 'verde');
+      }
+      if (e.tamoxParo) h += Fn(n.interTit, '<strong>' + n.interVal + '</strong>', n.interDet, 'rojo');
+      else if (e.tamox) h += Fn(n.interTit, '<strong>' + t.nk.tamox + '</strong>', n.tamoxDet, 'ambar');
+      var cal = calendarioNk($('nk-fecha').value, fz);
+      if (cal) {
+        h += Fn(n.calTit, li(cal.map(function (c) { return (c.mes === 0 ? n.basal : n.mes + ' ' + c.mes) + ': ' + c.texto; })), fz === 'fez' ? n.calFez : n.calEli, 'ambar');
+      } else h += '<p class="ayuda">' + n.calSinFecha + '</p>';
+      if (fz === 'fez') h += Fn(n.efTit, n.efVal, n.efDet, 'neutro');
+      $('nk-out').innerHTML = h;
+    }
     function actualizar() {
       var d = leer(), comb = d.modo === 'combinado', F = w.GYN.fertilidad.fila;
       $('modoAyuda').textContent = t.modoAyuda[d.modo];
@@ -281,9 +340,11 @@
       $('cita').textContent = comb ? t.citaComb : t.citaSegirp;
       $('etq').textContent = comb ? t.etqComb : t.etqSegirp;
       var out = $('out');
+      $('nk').hidden = true;
       if (comb && !esFull) { out.innerHTML = opts.bloqueo(t.bloqComb); ultimo = ''; return; }
       var r = calcular(d), h = '', txt = [];
       if (r.faltan) { out.innerHTML = '<p class="ayuda">' + t.faltan + '</p>'; ultimo = ''; return; }
+      if (comb && r.conducta === 'noHormonal') { $('nk').hidden = false; actualizarNk(); }
 
       // Bloques propios
       if (r.mrs) {
@@ -362,7 +423,7 @@
     $('limpiar').addEventListener('click', function () {
       cont.querySelectorAll('input[type=checkbox]').forEach(function (c) { c.checked = false; });
       cont.querySelectorAll('select').forEach(function (s) { s.value = ''; });
-      cont.querySelectorAll('input[type=number]').forEach(function (i) { i.value = ''; });
+      cont.querySelectorAll('input[type=number], input[type=date]').forEach(function (i) { i.value = ''; });
       actualizar();
     });
     // Paso a paso: muestra un bloque por vez sobre el mismo formulario y reutiliza calcular(d).
@@ -431,5 +492,5 @@
   }
 
   w.GYN = w.GYN || {};
-  w.GYN.thm = { calcular: calcular, presentaciones: presentaciones, render: render, CONTRA: CONTRA, PATO: PATO, ONCO: ONCO, OTRAS: OTRAS };
+  w.GYN.thm = { calcular: calcular, presentaciones: presentaciones, nk: { evaluar: evaluarNk, calendario: calendarioNk, sumarMeses: sumarMeses }, render: render, CONTRA: CONTRA, PATO: PATO, ONCO: ONCO, OTRAS: OTRAS };
 })(window);

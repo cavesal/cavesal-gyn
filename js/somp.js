@@ -2,6 +2,7 @@
    Algoritmo propio CaVeSal® · Basado en: Teede HJ et al. Recomendaciones de la guía internacional 2023 (JCEM 2023;108:2447-2469) ·
    Teede HJ et al. Lancet 2026;407:2329-2339 (nuevo nombre, criterios sin cambios) · Matthews DR et al. Diabetologia 1985 (HOMA) ·
    ADA Standards of Care (criterios fuera del embarazo) · OMS 2025 · Guías CaVeSal® de HC.
+   NUEVO (2026-12-10) — modo Posmenopausia (sin diagnóstico): Aktoz F et al. (EMAS) Maturitas 2026;214:109119 — consenso de expertos, no encargado ni revisado externamente por pares.
    © 2026 Dr. Carlos Vera Salerno · Ley N.º 1328/1998 (Paraguay). Prohibida su copia o reproducción. */
 (function (w) {
   'use strict';
@@ -66,6 +67,34 @@
 
   function imc(p, t) { if (!p || !t) return null; if (t > 3) t = t / 100; return Math.round(p / (t * t) * 10) / 10; }
 
+
+  // ---- NUEVO (2026-12-10) · Posmenopausia (consenso EMAS 2026; evidencia baja: consenso de expertos sin revisión externa por pares) ----
+  // No hay diagnóstico de novo: criterios de Rotterdam, ecografía ovárica y AMH no son utilizables tras la menopausia.
+  var T_FACTOR = 28.84;          // 1 nmol/L de testosterona = 28,84 ng/dL
+  var T_ALERTA_NMOL = 5;         // señal de alerta del consenso EMAS (≈144 ng/dL). Valor orientativo: no hay umbral validado. VALIDAR (Carlos).
+  var CINTURA_EU = 80, CINTURA_US = 88; // umbrales europeo y de EE. UU.; no hay umbral validado para Paraguay.
+  function r1(x) { return Math.round(x * 10) / 10; }
+  function tConvertir(v, unidad) {
+    if (v === null || v === undefined || !(v >= 0)) return null;
+    return unidad === 'ng' ? { nmol: r1(v / T_FACTOR), ng: r1(v), nmolExacto: v / T_FACTOR } : { nmol: r1(v), ng: r1(v * T_FACTOR), nmolExacto: v };
+  }
+  // d: { ant, andro, t, tu ('nmol'|'ng'), peso, talla, cintura, glu, a1c, h2, utero ('si'|'no'|''), tev }
+  function posmeno(d) {
+    var r = { ant: !!d.ant, andro: !!d.andro };
+    var tc = tConvertir(d.t, d.tu);
+    if (tc) {
+      var sobre = Math.round(tc.nmolExacto * 100) / 100 > T_ALERTA_NMOL;
+      r.t = { nmol: tc.nmol, ng: tc.ng, sobre: sobre, nivel: sobre ? (r.andro ? 'rojo' : 'ambar') : (r.andro ? 'ambar' : 'neutro') };
+    }
+    r.imc = imc(d.peso, d.talla);
+    if (d.cintura !== null && d.cintura !== undefined && d.cintura > 0) r.cintura = { v: d.cintura, eu: d.cintura >= CINTURA_EU, us: d.cintura >= CINTURA_US };
+    r.gl = glucemia({ ay: d.glu, h2: d.h2, a1c: d.a1c });
+    r.transdermico = (r.imc !== null && r.imc >= 30) || !!d.tev;
+    r.endometrio = d.utero === 'si';
+    r.faltaUtero = d.utero !== 'si' && d.utero !== 'no';
+    return r;
+  }
+
   // x: { cr, imc, h2, embarazo, adol }
   function conducta(x) {
     var c = ['Estilo de vida (alimentación y actividad física) en todas.'];
@@ -83,6 +112,8 @@
     var c = C(), F = w.GYN.fertilidad.fila;
     cont.innerHTML =
       '<p class="ayuda">SOMP es el nombre nuevo del síndrome (Lancet 2026); los criterios diagnósticos de la guía internacional 2023 no cambiaron.</p>' +
+      '<div class="form">' + c.sel('so-etapa', [['pre', 'Premenopausia'], ['pos', 'Posmenopausia']], 'Etapa') + '</div>' +
+      '<div id="so-pre">' +
       '<h3 class="sub">Criterios diagnósticos (guía internacional 2023)</h3>' +
       '<div class="form">' + c.campo('so-men', 'Años desde la menarca', 'años', '1') +
         c.sel('so-ciclo', [['', 'Elegí'], ['reg', 'Regulares (21 a 35 días)'], ['irreg', 'Irregulares (menos de 21 o más de 35 días, o menos de 8 por año)'], ['amen', 'Amenorrea']], 'Ciclos') + '</div>' +
@@ -101,10 +132,68 @@
       c.chk('so-emb', 'Planifica embarazo o tratamiento de fertilidad') +
       '<div id="so-o2" class="resultados" aria-live="polite"></div>' +
       '<p class="etiqueta">Algoritmo propio CaVeSal® · Basado en: Teede HJ et al. Guía internacional 2023 (JCEM 2023;108:2447-2469) · Teede HJ et al. Lancet 2026 · Matthews DR et al. Diabetologia 1985 · ADA Standards of Care · OMS 2025 · Guías CaVeSal® de HC: «SOMP», «Insulinorresistencia — HOMA-IR y PTOG en SOMP»</p>' +
-      '<p class="orientativa">' + T.app.orientativa + '</p>';
+      '<p class="orientativa">' + T.app.orientativa + '</p>' +
+      '</div>' +
+      '<div id="so-pos" hidden>' +
+        '<h3 class="sub">Después de la menopausia</h3>' +
+        '<p class="ayuda">El SOMP no se diagnostica de novo después de la menopausia: se apoya en el antecedente documentado. Los criterios de Rotterdam, la ecografía ovárica y la AMH ya no se usan.</p>' +
+        '<div class="form">' + c.campo('sp-edad', 'Edad', 'años', '1') + '</div>' +
+        c.chk('sp-ant', 'Antecedente documentado de SOMP (diagnóstico previo, oligo/anovulación crónica desde la juventud, hiperandrogenismo o historia reproductiva compatible)') +
+        c.chk('sp-andro', 'Hiperandrogenismo de aparición reciente o rápidamente progresivo, o virilización') +
+        '<div class="form">' + c.campo('sp-t', 'Testosterona total', '', '0.1') + c.sel('sp-tu', [['nmol', 'nmol/L'], ['ng', 'ng/dL']], 'Unidad') + '</div>' +
+        '<div class="form">' + c.campo('sp-peso', 'Peso', 'kg') + c.campo('sp-talla', 'Talla', 'cm', '0.5') + c.campo('sp-cint', 'Circunferencia de cintura', 'cm', '0.5') +
+          c.campo('sp-glu', 'Glucemia en ayunas', 'mg/dL', '1') + c.campo('sp-a1c', 'HbA1c', '%') + c.campo('sp-h2', 'PTOG 75 g a las 2 h', 'mg/dL', '1') + '</div>' +
+        c.sel('sp-ut', [['', 'Elegí'], ['si', 'Con útero'], ['no', 'Sin útero']], 'Útero') +
+        c.chk('sp-tev', 'Riesgo aumentado de TEV (antecedente personal o familiar, trombofilia u otro factor)') +
+        '<div id="sp-o" class="resultados" aria-live="polite"></div>' +
+        '<p class="etiqueta">Algoritmo propio CaVeSal® · Basado en: Aktoz F et al. (EMAS) Maturitas 2026;214:109119 (consenso de expertos, no encargado ni revisado externamente por pares; evidencia baja) · Teede HJ et al. Lancet 2026;407:2329-2339 · Teede HJ et al. JCEM 2023;108:2447-2469 · ADA Standards of Care · Guía CaVeSal® de HC: «SOMP (PMOS) tras la menopausia — Guía EMAS 2026»</p>' +
+        '<p class="orientativa">' + T.app.orientativa + '</p>' +
+      '</div>';
 
     var L = c.lector(cont), q = function (s) { return cont.querySelector(s); };
+    function actualizarPos() {
+      var d = { ant: L.c('sp-ant'), andro: L.c('sp-andro'), t: L.n('sp-t'), tu: L.v('sp-tu'), peso: L.n('sp-peso'), talla: L.n('sp-talla'), cintura: L.n('sp-cint'),
+        glu: L.n('sp-glu'), a1c: L.n('sp-a1c'), h2: L.n('sp-h2'), utero: L.v('sp-ut'), tev: L.c('sp-tev') };
+      var r = posmeno(d), h = [], k;
+      h.push(F('Diagnóstico', '<strong>No se diagnostica SOMP de novo después de la menopausia</strong>',
+        r.ant ? 'Con antecedente documentado: se maneja como antecedente de riesgo cardiometabólico.' : 'Sin antecedente documentado: el cuadro actual no se atribuye a SOMP.', r.ant ? 'ambar' : 'neutro'));
+      if (r.andro) h.push(F('Hiperandrogenismo', '<strong>Alerta: hiperandrogenismo nuevo o progresivo</strong>', 'No atribuir a SOMP: descartar tumor ovárico o suprarrenal.', 'rojo'));
+      if (r.t) {
+        h.push(F('Testosterona total', '<strong>' + coma(r.t.nmol) + ' nmol/L · ' + coma(r.t.ng) + ' ng/dL</strong>',
+          r.t.sobre ? 'Supera 5 nmol/L (≈144 ng/dL): señal de alerta del consenso EMAS. Correlacionar con la clínica y valorar descartar tumor ovárico o suprarrenal. Valor orientativo: no existe un umbral validado.'
+                    : 'No supera 5 nmol/L (≈144 ng/dL). Valor orientativo del consenso EMAS: no existe un umbral validado.', r.t.nivel));
+      }
+      if (r.imc !== null) h.push(F('IMC', coma(r.imc), '', r.imc >= 30 ? 'naranja' : r.imc >= 25 ? 'ambar' : 'verde'));
+      if (r.cintura) {
+        h.push(F('Circunferencia de cintura', '<strong>' + coma(r.cintura.v) + ' cm</strong>' +
+          c.ul([r.cintura.eu ? '80 cm o más: supera el umbral europeo' : 'Menos de 80 cm: no supera el umbral europeo',
+                r.cintura.us ? '88 cm o más: supera el umbral de EE. UU.' : 'Menos de 88 cm: no supera el umbral de EE. UU.']),
+          'No existe un umbral validado para la población paraguaya: interpretar con criterio clínico, junto con el IMC y el resto del perfil metabólico.',
+          r.cintura.us ? 'naranja' : r.cintura.eu ? 'ambar' : 'verde'));
+      }
+      if (r.gl) h.push(F('Estado glucémico (ADA, fuera del embarazo)', c.ul(r.gl.items), r.gl.nota, r.gl.color));
+      if (r.ant) {
+        h.push(F('Seguimiento metabólico', c.ul(['Repetir cada 1 a 3 años: PTOG 75 g, glucemia en ayunas o HbA1c.', 'Perfil lipídico y presión arterial en cada control.',
+          'El antecedente de SOMP se asocia con más diabetes tipo 2 (OR 3,45; IC 95 % 2,95–4,05).']), '', 'ambar'));
+        h.push(F('Riesgo cardiovascular', c.ul(['SCORE2, SCORE2-OP y QRISK3 no incluyen el SOMP como variable y pueden subestimar el riesgo: tener en cuenta el antecedente.',
+          'La THM no está indicada para la prevención cardiovascular primaria.']), '', 'neutro'));
+        var th = ['El antecedente de SOMP no es una contraindicación de THM.'];
+        if (r.transdermico) th.push('Preferir estradiol transdérmico (obesidad o riesgo de TEV).');
+        if (r.endometrio) th.push('Con útero: protección endometrial con progestágeno sistémico o con SIU de levonorgestrel 52 mg (protección documentada en estudios hasta 2 años; autorizado hasta 4 años en algunos países; hasta 5 años fuera de ficha técnica).');
+        if (r.faltaUtero) th.push('Indicar si tiene útero para definir la protección endometrial.');
+        th.push('<a href="#thm">Calculadora de THM</a>');
+        h.push(F('THM', c.ul(th), '', 'neutro'));
+        h.push(F('Cáncer y hueso', 'Sin cribados adicionales de cáncer ni de osteoporosis solo por el antecedente de SOMP: seguir los programas habituales.', '', 'neutro'));
+      }
+      q('#sp-o').innerHTML = h.join('');
+    }
+    function etapa() {
+      var pos = L.v('so-etapa') === 'pos';
+      q('#so-pre').hidden = pos; q('#so-pos').hidden = !pos;
+      if (pos) actualizarPos();
+    }
     function actualizar() {
+      if (L.v('so-etapa') === 'pos') { actualizarPos(); return; }
       var cr = criterios({ anosMenarca: L.n('so-men'), ciclo: L.v('so-ciclo'), anovReg: L.c('so-anov'), hirs: L.c('so-hirs'), bioq: L.c('so-bioq'), rfa: L.n('so-rfa'), vol: L.n('so-vol'), amhAlta: L.c('so-amh'), tsh: L.c('so-tsh'), prl: L.c('so-prl'), ohp: L.c('so-ohp') });
       var h = [];
       if (!cr) h.push(F('SOMP', 'Cargá los ciclos, el hiperandrogenismo o la morfología ovárica.', '', 'neutro'));
@@ -123,10 +212,10 @@
       q('#so-o2').innerHTML = m.join('');
     }
     cont.addEventListener('input', actualizar);
-    cont.addEventListener('change', actualizar);
+    cont.addEventListener('change', function () { etapa(); actualizar(); });
     actualizar();
   }
 
   w.GYN = w.GYN || {};
-  w.GYN.somp = { criterios: criterios, homa: homa, glucemia: glucemia, imc: imc, conducta: conducta, render: render };
+  w.GYN.somp = { criterios: criterios, homa: homa, glucemia: glucemia, imc: imc, conducta: conducta, posmeno: posmeno, tConvertir: tConvertir, render: render };
 })(window);
