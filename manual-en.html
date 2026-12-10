@@ -109,7 +109,7 @@
   <ol>
     <li><a href="#intro">Before you start</a><ol><li><a href="#demo-full">Demo and full version</a></li><li><a href="#instalar">Install and activate</a></li></ol></li>
     <li><a href="#organizacion">How the app is organized</a><ol><li><a href="#botones">Top buttons</a></li></ol></li>
-    <li><a href="#funciones">Features that already calculate</a><ol><li><a href="#fertilidad">Fertility: ovulation, progesterone and trigger</a></li><li><a href="#preconcepcional">Preconception: traffic light, folic acid and hormone panel</a></li><li><a href="#pareja">Infertile couple work-up</a></li><li><a href="#somp">PCOS (SOMP): criteria, phenotype and HOMA-IR</a></li><li><a href="#mrs">Climacteric: MRS scale</a></li><li><a href="#ficha">Patient record</a></li><li><a href="#hua">Abnormal uterine bleeding</a></li><li><a href="#amenorrea">Amenorrhea</a></li><li><a href="#epi">PID</a></li><li><a href="#dolor">Pelvic pain</a></li><li><a href="#laboratorio">Laboratory by condition</a></li><li><a href="#marcadores">Tumor markers</a></li><li><a href="#ecogin">Gynecologic ultrasound: reserve, polycystic ovary, tubes and cavity</a></li><li><a href="#densitometria">Bone densitometry</a></li><li><a href="#induccion">Ovulation induction</a></li><li><a href="#sho">Ovarian hyperstimulation syndrome</a></li><li><a href="#metodos">Contraception: eligibility and methods</a></li><li><a href="#genetica">Hereditary cancer: BRCA and Lynch syndrome</a></li><li><a href="#pacientes">My patients and Google Drive backup</a></li><li><a href="#puente-hc">Data from the Clinical Record</a></li><li><a href="#progestagenos">Choosing the progestogen</a></li><li><a href="#aemergencia">Emergency contraception</a></li></ol></li>
+    <li><a href="#funciones">Features that already calculate</a><ol><li><a href="#fertilidad">Fertility: ovulation, progesterone and trigger</a></li><li><a href="#preconcepcional">Preconception: traffic light, folic acid and hormone panel</a></li><li><a href="#pareja">Infertile couple work-up</a></li><li><a href="#somp">PCOS (SOMP): criteria, phenotype and HOMA-IR</a></li><li><a href="#mrs">Climacteric: MRS scale</a></li><li><a href="#ficha">Patient record</a></li><li><a href="#hua">Abnormal uterine bleeding</a></li><li><a href="#amenorrea">Amenorrhea</a></li><li><a href="#epi">PID</a></li><li><a href="#dolor">Pelvic pain</a></li><li><a href="#laboratorio">Laboratory by condition</a></li><li><a href="#marcadores">Tumor markers</a></li><li><a href="#ecogin">Gynecologic ultrasound: reserve, polycystic ovary, tubes and cavity</a></li><li><a href="#densitometria">Bone densitometry</a></li><li><a href="#induccion">Ovulation induction</a></li><li><a href="#sho">Ovarian hyperstimulation syndrome</a></li><li><a href="#metodos">Contraception: eligibility and methods</a></li><li><a href="#genetica">Hereditary cancer: BRCA and Lynch syndrome</a></li><li><a href="#prolapso">Genital prolapse: POP-Q</a></li><li><a href="#incretinas">Incretins</a></li><li><a href="#imc">BMI</a></li><li><a href="#vaginitis">Lower genital tract infections</a></li><li><a href="#pacientes">My patients and Google Drive backup</a></li><li><a href="#puente-hc">Data from the Clinical Record</a></li><li><a href="#progestagenos">Choosing the progestogen</a></li><li><a href="#aemergencia">Emergency contraception</a></li></ol></li>
     <li><a href="#ejemplos">Examples and Simulator</a></li>
     <li><a href="#ecosistema">Academy, IA and About</a></li>
     <li><a href="#legal">Legal notice and contact</a></li>
@@ -159,9 +159,12 @@
     <li><b>Analizar con CaVeSal® IA</b> at the bottom of each screen, in the Demo and the full version: it sends the data entered, the result and the management of that screen, plus the history from the open record. It also works with an example loaded (it arrives marked as a fictitious patient). Name and ID are not sent.</li>
     <li><b>When it opens</b>, CaVeSal® IA shows «Enviado desde CaVeSal® GYN» (Sent from CaVeSal® GYN) and analyzes the case on its own: summary, interpretation of the result, suggested management and alerts. Then you can keep asking. Each arrival uses one analysis query from your daily quota. Requires a CaVeSal® IA account.</li>
     <li><b>Simulador</b> (Simulator): fictitious clinical cases for training, free in the Demo.</li>
-    <li><b>Tutorial</b>: this manual.</li>
+    <li><b>Pacientes</b> (Patients): list of saved patients (full version).</li>
+    <li><b>Tutorial</b>: this manual. It is always at the top so you can find it as soon as you open the app.</li>
     <li><b>Acerca</b> (About): authorship, ecosystem, clinical basis and legal notice.</li>
     <li>The round button in the corner switches between light and dark theme.</li>
+    <li><b>Language</b>: the ES | PT | EN selector switches the whole app without losing the data you entered.</li>
+    <li><b>Update notice</b>: when a new version is available, a bar appears with “Update now” and “Later”.</li>
   </ul>
   <a class="back-top" href="#top">↑ Back to contents</a>
 </section>
@@ -256,6 +259,12 @@
   <p>Tick the symptoms: it defines stress, urge or mixed. For stress incontinence the Stamey grade appears; the Sandvik index measures severity. The 3-day bladder diary calculates frequency, nocturia, polyuria and nocturnal polyuria. Management goes from general measures to the pelvic floor, drugs with doses and surgery or third-line options. Warning signs indicate referral.</p>
   <a class="back-top" href="#top">↑ Back to contents</a>
 </section>
+<section id="prolapso">
+  <h2>Genital prolapse: POP-Q and management <span class="badge b-demo">Demo</span></h2>
+  <p class="ref">CaVeSal® proprietary algorithm · Based on: Bump 1996 (POP-Q) · IUGA/ICS 2016 · ACOG/AUGS Practice Bulletin 214 (2019) · NICE NG123 (2019) · FDA 2019</p>
+  <p>Enter points Aa, Ba, C, D, Ap and Bp, total vaginal length (TVL), genital hiatus (GH) and perineal body (PB), in cm relative to the hymen. Mark prior hysterectomy if present. It returns the overall POP-Q stage and the stage per compartment (cystocele, uterine or vault prolapse, rectocele or enterocele) with the 3 × 3 grid, and the management: pelvic floor, pessary or surgery by compartment.</p>
+  <a class="back-top" href="#top">↑ Back to contents</a>
+</section>
 <section id="onco">
   <h2>Oncology: FIGO staging <span class="badge b-full">Full version</span></h2>
   <p class="ref">CaVeSal® own algorithm · Based on: FIGO 2018 cervix · FIGO 2023 endometrium · FIGO 2014 ovary · ESGO</p>
@@ -276,6 +285,18 @@
   <a class="back-top" href="#top">↑ Back to contents</a>
 </section>
 
+<section id="incretinas">
+  <h2>Incretins: titration, contraindications and warning signs <span class="badge b-full">Full version</span></h2>
+  <p class="ref">CaVeSal® proprietary algorithm · Based on: FDA labels for Wegovy and Zepbound · UK/EMA label for Mounjaro · CaVeSal® guides on GLP-1/GIP analogues</p>
+  <p>Weekly semaglutide and tirzepatide: BMI-based indication, contraindications, dated dose titration (each step lasts at least 4 weeks), response at 12 weeks, washout before trying to conceive, contraception during treatment and warning signs.</p>
+  <a class="back-top" href="#top">↑ Back to contents</a>
+</section>
+<section id="imc">
+  <h2>BMI and WHO classification <span class="badge b-demo">Demo</span></h2>
+  <p class="ref">Based on: WHO (BMI classification)</p>
+  <p>Enter weight and height. It shows the body mass index with its WHO class, from underweight to obesity class III.</p>
+  <a class="back-top" href="#top">↑ Back to contents</a>
+</section>
 <section id="ficha">
   <h2>Patient record <span class="badge b-demo">Demo</span></h2>
   <p class="ref">CaVeSal® own algorithm · Based on: CaVeSal® guidelines · US MEC 2024 · NCCN 2025 · WHO (BMI)</p>
@@ -299,6 +320,12 @@
   <h2>Pelvic inflammatory disease <span class="badge b-full">Full version</span></h2>
   <p class="ref">CaVeSal® own algorithm · Based on: CaVeSal® guidelines · CDC 2021</p>
   <p>Enter the minimum, additional and specific criteria and the admission criteria. It returns the diagnosis, outpatient or inpatient care, the antibiotic regimen, management of tubo-ovarian abscess and IUD, the partner and the 72-hour follow-up.</p>
+  <a class="back-top" href="#top">↑ Back to contents</a>
+</section>
+<section id="vaginitis">
+  <h2>Lower genital tract infections <span class="badge b-full">Full version</span></h2>
+  <p class="ref">CaVeSal® proprietary algorithm · Based on: CDC 2021 (STI) · Amsel 1983 · Nugent 1991 · Donders 2002</p>
+  <p>Mark the type of discharge, odor, itching, burning and the findings (pH, whiff test, clue cells, yeast, trichomonads, Nugent or Donders), and whether she is pregnant, immunocompromised or has recurrent episodes. It points to bacterial vaginosis, candidiasis, trichomoniasis or aerobic vaginitis, with oral and topical treatment.</p>
   <a class="back-top" href="#top">↑ Back to contents</a>
 </section>
 <section id="dolor">
@@ -422,9 +449,9 @@
   <h2>Legal notice and contact</h2>
   <p>CaVeSal® GYN is a clinical decision-support tool intended exclusively for health professionals. It does not diagnose or replace clinical judgment. The mention of ASRM, ESHRE, ATA, WHO, FIGO and other institutions is for bibliographic attribution; none of them sponsors, endorses or certifies CaVeSal®.</p>
   <p>The software, design, texts and logic are protected by Law No. 1328/1998 of Paraguay and the Berne Convention.</p>
-  <p>Contact: <a href="mailto:drverasalerno@gmail.com">drverasalerno@gmail.com</a></p>
+  <p>Contact: <a href="mailto:drverasalerno@gmail.com">drverasalerno@gmail.com</a> · WhatsApp: <a href="https://wa.me/595983361482" target="_blank" rel="noopener">+595 983 361 482</a> (also for questions about bank transfer receipts).</p>
   <div class="ctas"><a class="cta dark" href="index.html">Open CaVeSal® GYN</a><a class="cta line" href="acerca.html">About</a></div>
-  <p class="updated">Updated: November 2026 · © 2026 CaVeSal® · Dr. Carlos Vera Salerno</p>
+  <p class="updated">Updated: December 2026 · © 2026 CaVeSal® · Dr. Carlos Vera Salerno</p>
 </section>
 </main>
 </body>
