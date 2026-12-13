@@ -1,5 +1,5 @@
 /* CaVeSal® GYN — service worker. Subir VERSION en cada publicación. */
-const VERSION = "cavesal-gyn-v40";
+const VERSION = "cavesal-gyn-v41";
 const PRECACHE = [
   "./",
   "./acerca.html",
