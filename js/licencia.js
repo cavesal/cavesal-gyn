@@ -15,7 +15,7 @@
   var PRODUCTO = 'gyn';
 
   // Funciones abiertas en la Demo (la Fertilidad abre solo el ciclo; el trigger queda en la completa).
-  var ABIERTAS_DEMO = ['mrs', 'fertilidad', 'thm', 'prolapso', 'imc'];
+  var ABIERTAS_DEMO = ['mrs', 'fertilidad', 'thm', 'prolapso', 'imc', 'mastalgia'];
 
   function gate() { return d.getElementById('license_gate'); }
   function ocultarGate() { var g = gate(); if (g) g.hidden = true; d.body.style.overflow = ''; }
