@@ -42,6 +42,7 @@ li{margin:2px 0} #resumen{font-weight:700;font-size:1.1rem;padding:10px;border-r
 <script src="js/amenorrea.js"></script>
 <script src="js/epi.js"></script>
 <script src="js/dolor.js"></script>
+<script src="js/mastalgia.js"></script>
 <script src="js/ficha.js"></script>
 <script src="js/pacientes.js"></script>
 <script src="js/laboratorio.js"></script>
@@ -809,6 +810,49 @@ li{margin:2px 0} #resumen{font-weight:700;font-size:1.1rem;padding:10px;border-r
   eq('NK: exclusiones de los ensayos', nk0({ cancer: true, hepato: true, tfge: 59 }).excl, ['cancer', 'hepato', 'renal']);
   eq('NK: TFGe 60 → no excluye', nk0({ tfge: 60 }).excl, []);
   eq('NK: tamoxifeno + paroxetina → interacción', [nk0({ tamox: true, paro: true }).tamoxParo, nk0({ tamox: true }).tamoxParo], [true, false]);
+
+  // NUEVO (2026-12-16) — Mastalgia (COMEGO 2026).
+  grupo('Mastalgia');
+  var MA = GYN.mastalgia, ma0 = function (o) { var d = { edad: null, meno: '', emb: false, ciclo: '', lado: '', loc: '', persist: false, pared: false, masa: false, secrecion: false, piel: false, adeno: false, inflam: false, afTemprano: false, mxAlDia: false, thm: false, aco: false, farm: false, mamas: false, prl: false, tev: false, eva: null, limita: false, sev: false, primera: false }; for (var k in o) d[k] = o[k]; return MA.evaluar(d); };
+  eq('Mastalgia: cíclica bilateral → tipo cíclica', ma0({ meno: 'pre', ciclo: 'ciclico', lado: 'bilateral' }).tipo, 'ciclica');
+  eq('Mastalgia: sin relación con el ciclo → no cíclica', ma0({ meno: 'pre', ciclo: 'noCiclico' }).tipo, 'noCiclica');
+  eq('Mastalgia: posmenopáusica sin dato de ciclo → no cíclica', ma0({ meno: 'post' }).tipo, 'noCiclica');
+  eq('Mastalgia: premenopáusica sin dato de ciclo → sin clasificar', ma0({ meno: 'pre' }).tipo, null);
+  eq('Mastalgia: dolor de pared torácica → extramamaria (prima sobre el ciclo)', ma0({ meno: 'pre', ciclo: 'ciclico', pared: true }).tipo, 'extra');
+  eq('Mastalgia: cíclica unilateral y persistente → atípica', ma0({ ciclo: 'ciclico', lado: 'unilateral', persist: true }).atipico, true);
+  eq('Mastalgia: cíclica bilateral → no atípica', ma0({ ciclo: 'ciclico', lado: 'bilateral', persist: true }).atipico, false);
+  eq('Mastalgia: masa palpable → bandera roja', ma0({ masa: true }).alarma, ['Masa o nódulo palpable']);
+  eq('Mastalgia: cuatro banderas rojas', ma0({ masa: true, secrecion: true, piel: true, adeno: true }).alarma.length, 4);
+  eq('Mastalgia: sin signos → sin banderas', ma0({ ciclo: 'ciclico' }).alarma.length, 0);
+  eq('Mastalgia: 39 años sin antecedente → sin mamografía', ma0({ edad: 39 }).mx, false);
+  eq('Mastalgia: 40 años → mamografía', ma0({ edad: 40 }).mx, true);
+  eq('Mastalgia: 35 años con antecedente familiar <40 → mamografía', ma0({ edad: 35, afTemprano: true }).mx, true);
+  eq('Mastalgia: signo de alarma a los 30 años → mamografía y ecografía', [ma0({ edad: 30, masa: true }).mx, ma0({ edad: 30, masa: true }).eco], [true, true]);
+  eq('Mastalgia: unilateral persistente → ecografía', ma0({ edad: 30, lado: 'unilateral', persist: true }).eco, true);
+  eq('Mastalgia: unilateral sin persistencia → sin ecografía', ma0({ edad: 30, lado: 'unilateral' }).eco, false);
+  eq('Mastalgia: mamografía al día con 45 años', [ma0({ edad: 45, mxAlDia: true }).mx, ma0({ edad: 45, mxAlDia: true }).mxAlDia], [true, true]);
+  eq('Mastalgia: mamografía al día no vale con una bandera roja', ma0({ edad: 45, mxAlDia: true, masa: true }).mxAlDia, false);
+  eq('Mastalgia: menor de 18 años → aviso', [ma0({ edad: 16 }).menor, ma0({ edad: 18 }).menor], [true, false]);
+  eq('Mastalgia: EVA → categorías', [MA.evaCategoria(0), MA.evaCategoria(3), MA.evaCategoria(4), MA.evaCategoria(6), MA.evaCategoria(7), MA.evaCategoria(null)], ['sin', 'leve', 'moderado', 'moderado', 'intenso', '']);
+  eq('Mastalgia: EVA 7 → grave; EVA 6 → no', [ma0({ eva: 7 }).grave, ma0({ eva: 6 }).grave], [true, false]);
+  eq('Mastalgia: casilla de dolor grave a criterio', ma0({ eva: 2, sev: true }).grave, true);
+  eq('Mastalgia: primera línea incluye educación y sostén', /Educación/.test(ma0({ ciclo: 'ciclico' }).p1[0]) && /Sostén/.test(ma0({ ciclo: 'ciclico' }).p1[1]), true);
+  eq('Mastalgia: linaza solo en la cíclica', [/Linaza/.test(ma0({ ciclo: 'ciclico' }).p1.join(' ')), /Linaza/.test(ma0({ ciclo: 'noCiclico' }).p1.join(' '))], [true, false]);
+  eq('Mastalgia: extramamaria → trata la causa osteomuscular, sin linaza', [/osteomuscular/.test(ma0({ pared: true }).p1[0]), /Linaza/.test(ma0({ pared: true }).p1.join(' '))], [true, false]);
+  eq('Mastalgia: sin primera línea fallida → sin segunda línea', ma0({ ciclo: 'ciclico', meno: 'pre' }).l2.length, 0);
+  eq('Mastalgia: primera línea fallida, cíclica premenopáusica → progesterona, tamoxifeno, danazol y bromocriptina', ma0({ ciclo: 'ciclico', meno: 'pre', primera: true }).l2.length, 4);
+  eq('Mastalgia: no cíclica → sin progesterona vaginal (3 opciones)', ma0({ ciclo: 'noCiclico', meno: 'pre', primera: true }).l2.length, 3);
+  eq('Mastalgia: posmenopáusica → sin progesterona cíclica', /Progesterona/.test(ma0({ meno: 'post', primera: true }).l2.join(' ')), false);
+  eq('Mastalgia: dosis de progesterona de Nappi 1992', /4 g de crema vaginal con progesterona natural al 2,5 %.*día 19 al 25.*6 ciclos/.test(ma0({ ciclo: 'ciclico', meno: 'pre', primera: true }).l2[0]), true);
+  eq('Mastalgia: tamoxifeno 10 mg y danazol 200 mg', [/Tamoxifeno 10 mg/.test(ma0({ ciclo: 'noCiclico', primera: true }).l2[0]), /Danazol 200 mg/.test(ma0({ ciclo: 'noCiclico', primera: true }).l2[1])], [true, true]);
+  eq('Mastalgia: dosis de bromocriptina 2,5 mg dos veces al día', /2,5 mg dos veces al día/.test(ma0({ ciclo: 'noCiclico', primera: true }).l2[2]), true);
+  eq('Mastalgia: embarazo → sin segunda línea (nada de tamoxifeno ni danazol)', ma0({ ciclo: 'ciclico', meno: 'pre', primera: true, emb: true }).l2.length, 0);
+  eq('Mastalgia: antecedente de tromboembolismo → aviso aparte sobre el tamoxifeno', [ma0({ ciclo: 'noCiclico', primera: true, tev: true }).l2n.length, ma0({ ciclo: 'noCiclico', primera: true }).l2n.length], [1, 0]);
+  eq('Mastalgia: hiperprolactinemia → se señala la bromocriptina', /bromocriptina es particularmente útil/.test(ma0({ prl: true }).rev.join(' ')), true);
+  eq('Mastalgia: revisión de THM, anticonceptivo, fármacos e hiperprolactinemia', ma0({ thm: true, aco: true, farm: true, prl: true }).rev.length, 4);
+  eq('Mastalgia: segunda línea no se ofrece en dolor extramamario', ma0({ pared: true, primera: true }).l2.length, 0);
+  eq('Mastalgia: seguimiento con diario y 2 a 3 meses', /Diario de síntomas.*2 o 3 meses/.test(ma0({ ciclo: 'ciclico' }).seg[0]), true);
+  eq('Mastalgia: 8 ítems sin beneficio demostrado', MA.SIN_BENEFICIO.length, 8);
 
   var res = document.getElementById('resumen');
   res.textContent = mal === 0 ? 'Todas aprobadas: ' + ok + ' de ' + ok : 'Falladas: ' + mal + ' · Aprobadas: ' + ok;
