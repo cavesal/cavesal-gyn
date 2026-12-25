@@ -1,6 +1,7 @@
 /* CaVeSal® GYN · Incretinas: escalada de dosis, contraindicaciones y signos de alarma.
    Algoritmo propio CaVeSal® · Basado en: fichas FDA de Wegovy y Zepbound · ficha británica/EMA de Mounjaro ·
    guías CaVeSal® de análogos GLP-1/GIP, washout preconcepcional y anticoncepción durante tirzepatida.
+   Caída del cabello (casilla opcional, solo orientación): Bridges y Jackson 2026 · Leite Júnior 2026 · Gupta 2026 · Neubauer 2025 · Kang 2024.
    No usa datos observacionales como reglas. No incluye moléculas no aprobadas (retatrutida).
    © 2026 Dr. Carlos Vera Salerno · Ley N.º 1328/1998 (Paraguay). Prohibida su copia o reproducción. */
 (function (w) {
@@ -48,6 +49,12 @@
     'Ánimo depresivo, ideas de muerte o de autolesión.',
     'Cirugía o endoscopia con sedación: avisar al anestesiólogo por riesgo de aspiración (vaciamiento gástrico lento).'
   ];
+
+  // Caída del cabello durante el tratamiento: orientación y consejería, no cambia la escalada ni la indicación.
+  var PERDIDA_RAPIDA_PCT = 10; // Leite Júnior 2026: pérdida de peso mayor del 10 % como predictor
+  function cabello(pct) {
+    return { perdidaRapida: pct !== null && pct !== undefined && pct > PERDIDA_RAPIDA_PCT };
+  }
 
   function num(v) {
     if (v === null || v === undefined || v === '') return null;
@@ -115,6 +122,7 @@
       r.anticoncepcion = { color: 'ambar', txt: M.anticoncepcion + (hasta ? ' Ahora: barrera hasta el ' + fmt(hasta) + '.' : ' Repetir 4 semanas de barrera en la próxima escalada.') };
     } else r.anticoncepcion = { color: 'verde', txt: M.anticoncepcion };
     r.embarazo = r.absolutas.indexOf('emb') >= 0;
+    r.cabello = e.cabello ? cabello(r.respuesta ? r.respuesta.pct : null) : null;
     return r;
   }
 
@@ -140,6 +148,7 @@
       '<label class="chk"><input type="checkbox" id="i-com"> Comorbilidad asociada al peso (HTA, DM2, dislipemia, apnea del sueño, SOMP, otra)</label>' +
       '<fieldset class="mrs-grupo"><legend>Contraindicaciones</legend>' + ABSOLUTAS.map(function (a) { return '<label class="chk"><input type="checkbox" data-c="' + a.id + '"> ' + a.txt + '</label>'; }).join('') + '</fieldset>' +
       '<fieldset class="mrs-grupo"><legend>Precauciones</legend>' + CAUTELAS.map(function (a) { return '<label class="chk"><input type="checkbox" data-c="' + a.id + '"> ' + a.txt + '</label>'; }).join('') + '</fieldset>' +
+      '<label class="chk"><input type="checkbox" id="i-pelo"> Caída del cabello durante el tratamiento (opcional)</label>' +
       '<div id="i-out" class="resultados" aria-live="polite"></div>' +
       '<details class="ref"><summary>Estudios basales</summary><ul>' + ESTUDIOS.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></details>' +
       '<details class="ref" open><summary>Signos de alarma: suspender y consultar</summary><ul>' + ALARMAS.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul></details>' +
@@ -159,7 +168,7 @@
       cont.querySelectorAll('input[data-c]').forEach(function (c) { contra[c.getAttribute('data-c')] = c.checked; });
       return { objetivo: q('#i-obj').value, mol: q('#i-mol').value, dosisIdx: Number(q('#i-dosis').value), semanasDosis: q('#i-semd').value,
         semanasTotales: q('#i-semt').value, tolerancia: q('#i-tol').value, pesoIni: q('#i-pi').value, pesoAct: q('#i-pa').value,
-        talla: q('#i-talla').value, metodo: q('#i-met').value, comorbilidad: q('#i-com').checked, contra: contra };
+        talla: q('#i-talla').value, metodo: q('#i-met').value, comorbilidad: q('#i-com').checked, cabello: q('#i-pelo').checked, contra: contra };
     }
     function actualizar() {
       var e = leer(), r = calcular(e), M = MOLECULAS[e.mol], h = [];
@@ -192,6 +201,16 @@
       }
       if (r.washout) h.push(F('Washout preconcepcional', '<strong>' + r.washout.txt + '</strong>', 'Si suspende hoy, podría buscar embarazo desde el ' + fmt(r.washout.desde) + '. Al suspender se recupera peso (STEP 4, SURMOUNT-4): planificar con la paciente.', 'ambar'));
       if (r.anticoncepcion) h.push(F('Anticoncepción', r.anticoncepcion.txt, '', r.anticoncepcion.color));
+      if (r.cabello) {
+        h.push(F('Caída del cabello', r.cabello.perdidaRapida ? 'Baja de peso mayor del 10 %: pensar primero en efluvio telógeno.' : 'Pensar primero en efluvio telógeno.',
+          'Es el patrón más frecuente con semaglutida y tirzepatida (alrededor de 3 a 7 % en ensayos clínicos), sobre todo en mujeres y con baja de peso rápida o mayor del 10 %. Suele empezar 2 a 4 meses después de la baja acelerada y es transitorio: se recupera en varios meses al estabilizar el peso y corregir los déficits.', 'ambar'));
+        h.push(F('Consejería', 'Con tirzepatida se describió más efluvio telógeno que con otros fármacos para bajar de peso.', 'Dato observacional: sirve para avisar a la paciente; no cambia la indicación, la dosis ni la escalada.', 'neutro'));
+        h.push(F('Diferencial', 'Alopecia androgenética, causas tiroideas, ferropenia, SOMP o climaterio.', '', 'neutro'));
+        h.push(F('Laboratorio orientativo', 'Según la clínica, no de rutina: hemograma, ferritina y hierro, TSH, 25(OH) vitamina D y zinc.', 'Revisar el aporte de proteínas: 1,2 a 1,5 g/kg/día; algunos textos de dermatología proponen más según el peso ajustado. Con enfermedad renal, ajustar con cautela.', 'neutro'));
+        h.push(F('Suplementos', 'Reponer solo un déficit confirmado.', 'Evitar zinc, vitamina D, hierro o biotina empíricos en dosis altas. La biotina altera los inmunoensayos de tiroides (TSH) y de troponina: preguntar si la toma.', 'ambar'));
+        h.push(F('Derivar a dermatología', 'Placas sin pelo, dolor, ardor o cicatrices en el cuero cabelludo, caída muy rápida o caída de cejas.', '', 'rojo'));
+        h.push('<p class="cita">Caída del cabello: Bridges y Jackson, Clin Dermatol 2026 · Leite Júnior, Acta Diabetol 2026 · Gupta, Sci Prog 2026 · Neubauer, JAAD 2025 · Kang, Ann Dermatol 2024. Ver bibliografía completa.</p>');
+      }
       q('#i-out').innerHTML = h.join('');
     }
     q('#i-mol').addEventListener('change', function () { q('#i-dosis').innerHTML = opcionesDosis(q('#i-mol').value); actualizar(); });
@@ -208,5 +227,5 @@
   }
 
   w.GYN = w.GYN || {};
-  w.GYN.incretinas = { MOLECULAS: MOLECULAS, imc: imc, indicacion: indicacion, escalada: escalada, respuesta: respuesta, calcular: calcular, render: render };
+  w.GYN.incretinas = { MOLECULAS: MOLECULAS, imc: imc, indicacion: indicacion, escalada: escalada, respuesta: respuesta, cabello: cabello, calcular: calcular, render: render };
 })(window);

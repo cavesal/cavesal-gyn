@@ -315,6 +315,11 @@ li{margin:2px 0} #resumen{font-weight:700;font-size:1.1rem;padding:10px;border-r
   eq('Washout: semaglutida 60 días, tirzepatida 30 días', [I.calcular(ib({ objetivo: 'embarazo' })).washout.desde.getMonth(), I.calcular(ib({ objetivo: 'embarazo', mol: 'tirze' })).washout.desde.getDate()], [0, 13]);
   eq('Anticoncepción: tirzepatida + oral → ámbar; sin método → rojo; semaglutida + oral → verde', [I.calcular(ib({ mol: 'tirze', metodo: 'oral', semanasDosis: '1' })).anticoncepcion.color, I.calcular(ib({ metodo: 'ninguno' })).anticoncepcion.color, I.calcular(ib({ metodo: 'oral' })).anticoncepcion.color], ['ambar', 'rojo', 'verde']);
   eq('Precaución no bloquea', I.calcular(ib({ contra: { bil: true } })).bloqueo, false);
+  eq('Cabello: sin casilla → sin bloque', I.calcular(ib({})).cabello, null);
+  eq('Cabello: casilla sin pesos → sin aviso de baja rápida', I.calcular(ib({ cabello: true })).cabello.perdidaRapida, false);
+  eq('Cabello: 100→89 kg (11 %) → baja rápida; 100→90 kg (10 %) → no', [I.calcular(ib({ cabello: true, pesoIni: '100', pesoAct: '89', semanasTotales: '16' })).cabello.perdidaRapida, I.calcular(ib({ cabello: true, pesoIni: '100', pesoAct: '90', semanasTotales: '16' })).cabello.perdidaRapida], [true, false]);
+  eq('Cabello: no cambia escalada, respuesta ni anticoncepción', JSON.stringify([I.calcular(ib({ cabello: true, mol: 'tirze', metodo: 'oral', semanasDosis: '1', pesoIni: '100', pesoAct: '85', semanasTotales: '16' })).escalada, I.calcular(ib({ cabello: true, mol: 'tirze', metodo: 'oral', semanasDosis: '1', pesoIni: '100', pesoAct: '85', semanasTotales: '16' })).respuesta, I.calcular(ib({ cabello: true, mol: 'tirze', metodo: 'oral', semanasDosis: '1', pesoIni: '100', pesoAct: '85', semanasTotales: '16' })).anticoncepcion.color]), JSON.stringify([I.calcular(ib({ mol: 'tirze', metodo: 'oral', semanasDosis: '1', pesoIni: '100', pesoAct: '85', semanasTotales: '16' })).escalada, I.calcular(ib({ mol: 'tirze', metodo: 'oral', semanasDosis: '1', pesoIni: '100', pesoAct: '85', semanasTotales: '16' })).respuesta, 'ambar']));
+  eq('Cabello: con contraindicación sigue bloqueando', I.calcular(ib({ cabello: true, contra: { emb: true } })).bloqueo, true);
 
   grupo('O-RADS, IOTA y GI-RADS');
   var O = GYN.orads;
