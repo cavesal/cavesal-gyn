@@ -214,6 +214,8 @@
     cargar(lang, aplicarTodo);
     mo.observe(d.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS.concat(['value']) });
   }
-  w.CVS_I18N = { idioma: function () { return lang; }, cambiar: cambiar, tr: tr, t: function (s) { return tr(s) || s; } };
+  // probar: traduce un texto a otro idioma sin cambiar el idioma elegido ni guardarlo (lo usa tests.html).
+  function probar(l, s) { var prev = lang; lang = l; try { var t = traducir(String(s || '')); return t === null ? String(s || '') : t; } finally { lang = prev; } }
+  w.CVS_I18N = { idioma: function () { return lang; }, cambiar: cambiar, tr: tr, t: function (s) { return tr(s) || s; }, probar: probar };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })(window, document);

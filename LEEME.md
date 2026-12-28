@@ -21,3 +21,8 @@ Con la casilla marcada: orienta a efluvio telógeno (y avisa si la baja de peso 
 
 ## Cómo se probó
 Navegador automático con la app real (Full, 390 px): ES, EN y PT, sin errores de consola ni desborde; bibliografía en EN y PT.
+
+## Agregado: dosis en inglés con punto decimal · SW v45
+- js/i18n-en.js: entrada `{0} mg` para que la escalada y el selector de dosis muestren «0.25 mg» (antes «0,25 mg»). Solo cambia lo que se ve; ES y PT siguen con coma.
+- js/i18n.js: función `probar(idioma, texto)` para las pruebas; no cambia el idioma elegido ni lo guarda.
+- tests.html: +5 pruebas (617 de 617). Sin la corrección fallan 2.

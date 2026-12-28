@@ -12,7 +12,7 @@ h1{font-size:1.3rem} h2{font-size:1.05rem;margin-top:20px}
 li{margin:2px 0} #resumen{font-weight:700;font-size:1.1rem;padding:10px;border-radius:8px}
 </style>
 </head>
-<body>
+<body data-no-i18n>
 <h1>CaVeSal® GYN · Pruebas obligatorias</h1>
 <div id="resumen"></div>
 <div id="out"></div>
@@ -56,6 +56,8 @@ li{margin:2px 0} #resumen{font-weight:700;font-size:1.1rem;padding:10px;border-r
 <script src="js/progestagenos.js"></script>
 <script src="js/aemergencia.js"></script>
 <script src="js/ia.js"></script>
+<script src="js/i18n-en.js"></script>
+<script src="js/i18n.js"></script>
 <script>
 (function () {
   var out = document.getElementById('out'), ok = 0, mal = 0, ul = null;
@@ -315,6 +317,26 @@ li{margin:2px 0} #resumen{font-weight:700;font-size:1.1rem;padding:10px;border-r
   eq('Washout: semaglutida 60 días, tirzepatida 30 días', [I.calcular(ib({ objetivo: 'embarazo' })).washout.desde.getMonth(), I.calcular(ib({ objetivo: 'embarazo', mol: 'tirze' })).washout.desde.getDate()], [0, 13]);
   eq('Anticoncepción: tirzepatida + oral → ámbar; sin método → rojo; semaglutida + oral → verde', [I.calcular(ib({ mol: 'tirze', metodo: 'oral', semanasDosis: '1' })).anticoncepcion.color, I.calcular(ib({ metodo: 'ninguno' })).anticoncepcion.color, I.calcular(ib({ metodo: 'oral' })).anticoncepcion.color], ['ambar', 'rojo', 'verde']);
   eq('Precaución no bloquea', I.calcular(ib({ contra: { bil: true } })).bloqueo, false);
+  (function () {
+    // Inglés: las dosis de la escalada y del selector se muestran con punto decimal (0.25 mg), nunca con coma.
+    var box = document.createElement('div'); box.hidden = true; document.body.appendChild(box);
+    I.render(box, { app: { limpiar: 'Limpiar', orientativa: '' } });
+    function textosEn() {
+      var out = [], tw = document.createTreeWalker(box, 4, null), n;
+      while ((n = tw.nextNode())) { var p = n.parentNode; if (p.closest('#i-out') || p.closest('#i-dosis')) out.push(CVS_I18N.probar('en', n.nodeValue)); }
+      return out.join(' | ');
+    }
+    var coma = /\d,\d+\s*mg\b/;
+    var sema = textosEn();
+    eq('EN: escalada de semaglutida muestra «0.25 mg»', /0\.25 mg/.test(sema), true);
+    eq('EN: semaglutida sin coma decimal en dosis', (sema.match(coma) || [null])[0], null);
+    var mol = box.querySelector('#i-mol'); mol.value = 'tirze'; mol.dispatchEvent(new Event('change', { bubbles: true }));
+    var tirze = textosEn();
+    eq('EN: escalada de tirzepatida muestra «2.5 mg» y opciones 7.5 y 12.5 mg', [/2\.5 mg/.test(tirze), /7\.5 mg/.test(tirze), /12\.5 mg/.test(tirze)], [true, true, true]);
+    eq('EN: tirzepatida sin coma decimal en dosis', (tirze.match(coma) || [null])[0], null);
+    eq('ES y PT conservan «0,25 mg»', [CVS_I18N.probar('es', '0,25 mg'), CVS_I18N.probar('pt', '0,25 mg')], ['0,25 mg', '0,25 mg']);
+    box.remove();
+  })();
   eq('Cabello: sin casilla → sin bloque', I.calcular(ib({})).cabello, null);
   eq('Cabello: casilla sin pesos → sin aviso de baja rápida', I.calcular(ib({ cabello: true })).cabello.perdidaRapida, false);
   eq('Cabello: 100→89 kg (11 %) → baja rápida; 100→90 kg (10 %) → no', [I.calcular(ib({ cabello: true, pesoIni: '100', pesoAct: '89', semanasTotales: '16' })).cabello.perdidaRapida, I.calcular(ib({ cabello: true, pesoIni: '100', pesoAct: '90', semanasTotales: '16' })).cabello.perdidaRapida], [true, false]);
